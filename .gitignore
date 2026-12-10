@@ -1,0 +1,52 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+.vercel
+
+# Local Netlify folder
+.netlify
+
+# Large raw asset backup (3.27 GB, exceeds GitHub limits)
+fotos mariana - copia/
+
+# Sensitive / local-only deploy scripts & customer files
+deploy.ps1
+deploy2.ps1
+netlify_deploy.ps1
+deploy_url.txt
+sites.json
+Compradores de las ultimas colecciones.docx
+
+# Unexhibited / unused images & PDF extraction leftovers
+extracted_images/
+extracted_pages/
+public/collection/
+public/hero_2.png
+public/hero_levitate.jpg
+public/hero_streetwear.png
+public/product_hoodie.png
+public/logo.png
+public/icons.svg
+public/products/prod_[1-8].jpg

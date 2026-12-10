@@ -1,0 +1,41 @@
+.marquee-container {
+  width: 100%;
+  background-color: var(--text-primary); /* Fondo blanco para máximo contraste */
+  color: var(--bg-primary); /* Texto negro */
+  overflow: hidden;
+  padding: 1rem 0;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  white-space: nowrap;
+  position: relative;
+  z-index: 10;
+}
+
+.marquee-content {
+  display: inline-block;
+  white-space: nowrap;
+  animation: scroll-left 25s linear infinite;
+}
+
+.marquee-content span {
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding-right: 0.5rem; /* Pequeño espacio extra si es necesario */
+}
+
+@keyframes scroll-left {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%); /* Como duplicamos el contenido, movemos justo el 50% para que sea un loop perfecto */
+  }
+}
+
+/* Reducimos velocidad al pasar el mouse por si quieren leerlo */
+.marquee-container:hover .marquee-content {
+  animation-play-state: paused;
+}

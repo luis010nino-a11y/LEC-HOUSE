@@ -1,0 +1,200 @@
+.skeleton-grid-section {
+  padding: 4rem 2rem;
+  max-width: 1200px; /* Reducido para que las imágenes sean más pequeñas */
+  margin: 0 auto;
+}
+
+.skeleton-header {
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 1rem;
+}
+
+.skeleton-title {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2.5rem; /* Más espacio para que se vean más organizados y limpios */
+}
+
+.skeleton-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.skeleton-image-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3/4;
+  overflow: hidden;
+  background-color: #111;
+}
+
+.skeleton-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.primary-img {
+  opacity: 1;
+}
+
+.secondary-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+}
+
+.skeleton-card:hover .primary-img {
+  opacity: 0;
+}
+
+.skeleton-card:hover .secondary-img {
+  opacity: 1;
+}
+
+.skeleton-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 1rem;
+  background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.3s ease;
+  display: flex;
+  justify-content: center;
+}
+
+.skeleton-btn-add {
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  border: none;
+  padding: 0.8rem 1.5rem;
+  font-family: var(--font-body);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.8rem;
+  cursor: pointer;
+  width: 100%;
+  transition: background 0.3s ease;
+}
+
+.skeleton-btn-add:hover {
+  background: #ccc;
+}
+
+.skeleton-image-wrapper:hover .skeleton-image {
+  transform: scale(1.05);
+}
+
+.skeleton-image-wrapper:hover .skeleton-overlay {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.skeleton-info {
+  padding: 1.5rem 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.skeleton-name {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  margin-bottom: 0.3rem;
+}
+
+.skeleton-price {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 1024px) {
+  .skeleton-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .skeleton-grid-section {
+    padding: 2rem 1rem;
+  }
+
+  .skeleton-title {
+    font-size: 1.5rem;
+  }
+
+  .skeleton-grid {
+    grid-template-columns: repeat(2, 1fr); /* 2 Columnas estilo Zara */
+    gap: 1rem;
+  }
+  
+  .skeleton-name {
+    font-size: 0.75rem;
+  }
+  
+  .skeleton-price {
+    font-size: 0.75rem;
+  }
+
+  .skeleton-info {
+    padding: 1rem 0;
+  }
+
+  .skeleton-btn-add {
+    font-size: 0.7rem;
+    padding: 0.5rem;
+  }
+
+  .skeleton-overlay {
+    opacity: 1;
+    transform: none;
+    background: none;
+    position: relative;
+    padding: 0.5rem 0;
+  }
+}
+
+/* Sold Out badge and styling in catalog grid */
+.grid-sold-out-badge {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background-color: var(--accent-color, #ff2a2a);
+  color: #fff;
+  padding: 0.4rem 0.8rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  z-index: 5;
+}
+
+
+.skeleton-btn-add.disabled-btn {
+  background-color: #222 !important;
+  color: #555 !important;
+  cursor: not-allowed !important;
+}

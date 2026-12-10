@@ -1,0 +1,9 @@
+node_modules/
+.git/
+src/
+public/assets/
+extracted_images/
+extracted_pages/
+*.py
+*.md
+README.md
