@@ -85,18 +85,18 @@
   position: absolute;
   top: 0;
   left: 0;
+  z-index: 1;
 }
 
-.skeleton-card:hover .primary-img {
-  opacity: 0;
-}
-
-.skeleton-card:hover .secondary-img {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .skeleton-card:hover .secondary-img.loaded {
+    opacity: 1;
+  }
 }
 
 .skeleton-overlay {
   opacity: 0;
+  z-index: 2;
   background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
   justify-content: center;
   width: 100%;

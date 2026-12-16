@@ -4,10 +4,10 @@ import { useCurrency } from '../context/currencyHelpers';
 import './ProductGrid.css';
 
 const supportsHover = () =>
-  typeof window !== 'undefined' && window.matchMedia?.('(hover: hover)').matches;
+  typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
 
-const ProductCard = ({ product, formatPrice, canHover }) => {
-  const [hasHovered, setHasHovered] = useState(false);
+const ProductCard = ({ product, index, formatPrice, canHover }) => {
+  const [secondaryLoaded, setSecondaryLoaded] = useState(false);
 
   const hasQualities = Array.isArray(product.qualities) && product.qualities.length > 1;
   const availableQualities = hasQualities
@@ -37,14 +37,10 @@ const ProductCard = ({ product, formatPrice, canHover }) => {
     return formatPrice(product.price);
   })();
 
-  const secondarySrc = product.images[1] || product.images[0];
+  const secondarySrc = product.images[1];
 
   return (
-    <Link
-      to={`/product/${product.id}`}
-      style={{ textDecoration: 'none' }}
-      onMouseEnter={canHover && !hasHovered ? () => setHasHovered(true) : undefined}
-    >
+    <Link to={`/product/${product.id}`} style={{ textDecoration: 'none' }}>
       <div className={`skeleton-card ${isSoldOut ? 'card-sold-out' : ''}`}>
         <div className="skeleton-image-wrapper">
           <img
@@ -53,18 +49,19 @@ const ProductCard = ({ product, formatPrice, canHover }) => {
             width={600}
             height={800}
             className="skeleton-image primary-img"
-            loading="lazy"
+            loading={index < 4 ? 'eager' : 'lazy'}
             decoding="async"
           />
-          {canHover && hasHovered && (
+          {canHover && secondarySrc && (
             <img
               src={secondarySrc}
               alt={`${product.name} vista alternativa`}
               width={600}
               height={800}
-              className="skeleton-image secondary-img"
+              className={`skeleton-image secondary-img ${secondaryLoaded ? 'loaded' : ''}`}
               loading="lazy"
               decoding="async"
+              onLoad={() => setSecondaryLoaded(true)}
             />
           )}
           {qualityBadge && (
@@ -111,10 +108,11 @@ const ProductGrid = ({ title, eyebrow, products = [] }) => {
         <span className="skeleton-count">{countLabel}</span>
       </div>
       <div className="skeleton-grid">
-        {products.map(product => (
+        {products.map((product, index) => (
           <ProductCard
             key={product.id}
             product={product}
+            index={index}
             formatPrice={formatPrice}
             canHover={canHover}
           />
