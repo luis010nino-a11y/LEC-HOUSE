@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCurrency } from '../context/currencyHelpers';
+import { useSale } from '../context/saleHelpers';
+import { getEffectiveUnitPricing } from '../utils/salePricing';
 import './ProductGrid.css';
 
-const ProductCard = ({ product, index, formatPrice }) => {
+const ProductCard = ({ product, index, formatPrice, isSaleActive }) => {
   const [isPeeking, setIsPeeking] = useState(false);
 
   const hasQualities = Array.isArray(product.qualities) && product.qualities.length > 1;
@@ -23,16 +25,40 @@ const ProductCard = ({ product, index, formatPrice }) => {
     }
   }
 
-  const displayPrice = (() => {
-    if (hasQualities && availableQualities.length > 1) {
-      const minPrice = Math.min(...availableQualities.map(q => q.price));
-      return `Desde ${formatPrice(minPrice)}`;
+  let displayPrice;
+  let oldPrice = null;
+  let discountBadge = null;
+
+  if (hasQualities && availableQualities.length > 1) {
+    const pricings = availableQualities.map(q => getEffectiveUnitPricing(product, q.id, isSaleActive));
+    const minPricing = pricings.reduce((min, cur) => (cur.price < min.price ? cur : min), pricings[0]);
+    const maxDiscount = Math.max(...pricings.map(p => p.discountPercent));
+    displayPrice = `Desde ${formatPrice(minPricing.price)}`;
+    if (isSaleActive && minPricing.originalPrice) {
+      oldPrice = formatPrice(minPricing.originalPrice);
     }
-    if (hasQualities && availableQualities.length === 1) {
-      return formatPrice(availableQualities[0].price);
+    if (isSaleActive && !isSoldOut && maxDiscount > 0) {
+      discountBadge = `HASTA -${maxDiscount}%`;
     }
-    return formatPrice(product.price);
-  })();
+  } else if (hasQualities && availableQualities.length === 1) {
+    const pricing = getEffectiveUnitPricing(product, availableQualities[0].id, isSaleActive);
+    displayPrice = formatPrice(pricing.price);
+    if (isSaleActive && pricing.originalPrice) {
+      oldPrice = formatPrice(pricing.originalPrice);
+    }
+    if (isSaleActive && !isSoldOut && pricing.discountPercent > 0) {
+      discountBadge = `-${pricing.discountPercent}%`;
+    }
+  } else {
+    const pricing = getEffectiveUnitPricing(product, null, isSaleActive);
+    displayPrice = formatPrice(pricing.price);
+    if (isSaleActive && !isSoldOut && pricing.originalPrice) {
+      oldPrice = formatPrice(pricing.originalPrice);
+    }
+    if (isSaleActive && !isSoldOut && pricing.discountPercent > 0) {
+      discountBadge = `-${pricing.discountPercent}%`;
+    }
+  }
 
   const secondarySrc = product.images[1] || product.images[0];
   const imgLoading = index < 4 ? 'eager' : 'lazy';
@@ -65,6 +91,9 @@ const ProductCard = ({ product, index, formatPrice }) => {
             loading={imgLoading}
             decoding="async"
           />
+          {discountBadge && (
+            <div className="grid-discount-badge">{discountBadge}</div>
+          )}
           {qualityBadge && (
             <div className="grid-quality-badge">{qualityBadge}</div>
           )}
@@ -87,6 +116,9 @@ const ProductCard = ({ product, index, formatPrice }) => {
           <h3 className="skeleton-name">{product.name}</h3>
           <div className="skeleton-price-wrapper">
             <p className="skeleton-price">{displayPrice}</p>
+            {oldPrice && (
+              <p className="skeleton-price-old">{oldPrice}</p>
+            )}
           </div>
         </div>
       </div>
@@ -96,6 +128,7 @@ const ProductCard = ({ product, index, formatPrice }) => {
 
 const ProductGrid = ({ title, eyebrow, products = [] }) => {
   const { formatPrice } = useCurrency();
+  const { isSaleActive } = useSale();
   const countLabel = `${String(products.length).padStart(2, '0')} ${products.length === 1 ? 'PIEZA' : 'PIEZAS'}`;
 
   return (
@@ -114,6 +147,7 @@ const ProductGrid = ({ title, eyebrow, products = [] }) => {
             product={product}
             index={index}
             formatPrice={formatPrice}
+            isSaleActive={isSaleActive}
           />
         ))}
       </div>

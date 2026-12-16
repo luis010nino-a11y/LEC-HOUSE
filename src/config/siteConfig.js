@@ -11,6 +11,14 @@ export const SITE_CONFIG = {
     calidad2: 70000,
     jeans: 170000
   },
+  sale: {
+    startIso: '2026-12-16T18:00:00-05:00',
+    discounts: {
+      calidad1: 20,
+      calidad2: 10,
+      jeans: 10
+    }
+  },
   maxCartQuantity: 20
 };
 

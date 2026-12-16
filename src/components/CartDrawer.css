@@ -112,6 +112,15 @@
   font-size: 0.85rem;
 }
 
+.cart-item-price-old {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  text-decoration: line-through;
+  margin: 0 0 0.3rem;
+  font-size: 0.75rem;
+}
+
 .cart-item-actions {
   justify-content: space-between;
   align-items: center;

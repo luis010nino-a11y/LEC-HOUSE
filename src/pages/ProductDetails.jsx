@@ -3,6 +3,8 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { productsData } from '../data/products';
 import { useCurrency } from '../context/currencyHelpers';
 import { useCart } from '../context/cartHelpers';
+import { useSale } from '../context/saleHelpers';
+import { getEffectiveUnitPricing } from '../utils/salePricing';
 import { usePageTitle } from '../hooks/usePageTitle';
 import SizeGuide from '../components/SizeGuide';
 import './ProductDetails.css';
@@ -11,6 +13,7 @@ const ProductDetailsContent = ({ product }) => {
   const navigate = useNavigate();
   const { formatPrice } = useCurrency();
   const { addToCart, isCartOpen } = useCart();
+  const { isSaleActive } = useSale();
 
   usePageTitle(product.name, {
     description: `${product.name} — Pieza exclusiva LEC HOUSE. Envío gratis a toda Colombia.`
@@ -38,7 +41,7 @@ const ProductDetailsContent = ({ product }) => {
   const currentImage = images[currentImageIndex] || images[0];
   const hasMultipleImages = images.length > 1;
 
-  const activePrice = activeQuality ? activeQuality.price : product.price;
+  const activePricing = getEffectiveUnitPricing(product, activeQuality?.id || null, isSaleActive);
   const activeAvailableSizes = activeQuality ? activeQuality.availableSizes : product.availableSizes;
   const isSoldOut = activeAvailableSizes && activeAvailableSizes.length === 0;
   const isJeans = product.type === 'jeans';
@@ -231,7 +234,13 @@ const ProductDetailsContent = ({ product }) => {
             <h1 className="pdp-title">{product.name}</h1>
 
             <div className="pdp-price-wrapper">
-              <p className="pdp-price">{formatPrice(activePrice)}</p>
+              <p className="pdp-price">{formatPrice(activePricing.price)}</p>
+              {activePricing.originalPrice && (
+                <p className="pdp-price-old">{formatPrice(activePricing.originalPrice)}</p>
+              )}
+              {!isSoldOut && activePricing.discountPercent > 0 && (
+                <span className="pdp-discount-pill">-{activePricing.discountPercent}% OFF</span>
+              )}
             </div>
 
             {isSoldOut && (
@@ -265,6 +274,7 @@ const ProductDetailsContent = ({ product }) => {
                 <div className="quality-options">
                   {product.qualities.map(q => {
                     const qSoldOut = Array.isArray(q.availableSizes) && q.availableSizes.length === 0;
+                    const qPricing = getEffectiveUnitPricing(product, q.id, isSaleActive);
                     return (
                       <button
                         type="button"
@@ -274,7 +284,9 @@ const ProductDetailsContent = ({ product }) => {
                         onClick={() => handleSelectQuality(q)}
                       >
                         <span className="quality-btn-label">{q.label}</span>
-                        <span className="quality-btn-price">{qSoldOut ? 'AGOTADO' : formatPrice(q.price)}</span>
+                        <span className="quality-btn-price">
+                          {qSoldOut ? 'AGOTADO' : formatPrice(qPricing.price)}
+                        </span>
                       </button>
                     );
                   })}
