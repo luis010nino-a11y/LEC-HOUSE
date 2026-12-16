@@ -88,10 +88,10 @@
   z-index: 1;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .skeleton-card:hover .secondary-img.loaded {
-    opacity: 1;
-  }
+.skeleton-card:hover .secondary-img,
+.skeleton-card:active .secondary-img,
+.skeleton-card.is-peeking .secondary-img {
+  opacity: 1;
 }
 
 .skeleton-overlay {

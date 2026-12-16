@@ -3,11 +3,8 @@ import { Link } from 'react-router-dom';
 import { useCurrency } from '../context/currencyHelpers';
 import './ProductGrid.css';
 
-const supportsHover = () =>
-  typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
-
-const ProductCard = ({ product, index, formatPrice, canHover }) => {
-  const [secondaryLoaded, setSecondaryLoaded] = useState(false);
+const ProductCard = ({ product, index, formatPrice }) => {
+  const [isPeeking, setIsPeeking] = useState(false);
 
   const hasQualities = Array.isArray(product.qualities) && product.qualities.length > 1;
   const availableQualities = hasQualities
@@ -37,11 +34,18 @@ const ProductCard = ({ product, index, formatPrice, canHover }) => {
     return formatPrice(product.price);
   })();
 
-  const secondarySrc = product.images[1];
+  const secondarySrc = product.images[1] || product.images[0];
+  const imgLoading = index < 4 ? 'eager' : 'lazy';
 
   return (
-    <Link to={`/product/${product.id}`} style={{ textDecoration: 'none' }}>
-      <div className={`skeleton-card ${isSoldOut ? 'card-sold-out' : ''}`}>
+    <Link
+      to={`/product/${product.id}`}
+      style={{ textDecoration: 'none' }}
+      onTouchStart={() => setIsPeeking(true)}
+      onTouchEnd={() => setIsPeeking(false)}
+      onTouchCancel={() => setIsPeeking(false)}
+    >
+      <div className={`skeleton-card ${isSoldOut ? 'card-sold-out' : ''} ${isPeeking ? 'is-peeking' : ''}`}>
         <div className="skeleton-image-wrapper">
           <img
             src={product.images[0]}
@@ -49,21 +53,18 @@ const ProductCard = ({ product, index, formatPrice, canHover }) => {
             width={600}
             height={800}
             className="skeleton-image primary-img"
-            loading={index < 4 ? 'eager' : 'lazy'}
+            loading={imgLoading}
             decoding="async"
           />
-          {canHover && secondarySrc && (
-            <img
-              src={secondarySrc}
-              alt={`${product.name} vista alternativa`}
-              width={600}
-              height={800}
-              className={`skeleton-image secondary-img ${secondaryLoaded ? 'loaded' : ''}`}
-              loading="lazy"
-              decoding="async"
-              onLoad={() => setSecondaryLoaded(true)}
-            />
-          )}
+          <img
+            src={secondarySrc}
+            alt={`${product.name} vista trasera`}
+            width={600}
+            height={800}
+            className="skeleton-image secondary-img"
+            loading={imgLoading}
+            decoding="async"
+          />
           {qualityBadge && (
             <div className="grid-quality-badge">{qualityBadge}</div>
           )}
@@ -95,7 +96,6 @@ const ProductCard = ({ product, index, formatPrice, canHover }) => {
 
 const ProductGrid = ({ title, eyebrow, products = [] }) => {
   const { formatPrice } = useCurrency();
-  const canHover = supportsHover();
   const countLabel = `${String(products.length).padStart(2, '0')} ${products.length === 1 ? 'PIEZA' : 'PIEZAS'}`;
 
   return (
@@ -114,7 +114,6 @@ const ProductGrid = ({ title, eyebrow, products = [] }) => {
             product={product}
             index={index}
             formatPrice={formatPrice}
-            canHover={canHover}
           />
         ))}
       </div>
