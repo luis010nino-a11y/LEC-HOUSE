@@ -1,9 +1,13 @@
-import React from 'react';
+import { useState } from 'react';
 import './FamiliaLecHouse.css';
 
-const FamiliaLecHouse = ({ title }) => {
-  // 28 imágenes procesadas profesionalmente y recortadas en vertical
-  const images = Array.from({ length: 28 }, (_, i) => `/assets/familia/familia_${i + 1}.jpg`);
+const TOTAL_FAMILIA_PHOTOS = 28;
+const INITIAL_VISIBLE = 12;
+
+const FamiliaLecHouse = ({ title, showAll = false }) => {
+  const [expanded, setExpanded] = useState(showAll);
+  const allImages = Array.from({ length: TOTAL_FAMILIA_PHOTOS }, (_, i) => `/assets/familia/familia_${i + 1}.jpg`);
+  const visibleImages = expanded ? allImages : allImages.slice(0, INITIAL_VISIBLE);
 
   return (
     <section className="familia-grid-section">
@@ -13,14 +17,33 @@ const FamiliaLecHouse = ({ title }) => {
         </div>
       )}
       <div className="familia-grid">
-        {images.map((src, index) => (
-          <div key={index} className="familia-card">
+        {visibleImages.map((src, index) => (
+          <div key={src} className="familia-card">
             <div className="familia-image-wrapper">
-              <img src={src} alt={`Familia LEC HOUSE ${index + 1}`} className="familia-image" loading="lazy" />
+              <img
+                src={src}
+                alt={`Familia LEC HOUSE ${index + 1}`}
+                width={600}
+                height={750}
+                className="familia-image"
+                loading="lazy"
+                decoding="async"
+              />
             </div>
           </div>
         ))}
       </div>
+      {!expanded && (
+        <div style={{ textAlign: 'center', marginTop: '2.5rem' }}>
+          <button
+            type="button"
+            className="btn-outline"
+            onClick={() => setExpanded(true)}
+          >
+            VER MÁS FOTOS ({TOTAL_FAMILIA_PHOTOS - INITIAL_VISIBLE}+)
+          </button>
+        </div>
+      )}
     </section>
   );
 };

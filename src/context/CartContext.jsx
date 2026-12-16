@@ -1,66 +1,171 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import { productsData } from '../data/products';
+import { SITE_CONFIG } from '../config/siteConfig';
+import { CartContext } from './cartHelpers';
 
-const CartContext = createContext();
+const CART_STORAGE_KEY = 'lec_house_cart';
 
-export const useCart = () => useContext(CartContext);
+const hydrateAndValidateCartItem = (item) => {
+  if (!item || !item.product || item.product.id == null) return null;
+
+  const catalogProduct = productsData.find(p => p.id === Number(item.product.id));
+  if (!catalogProduct) return null;
+
+  const qty = Number(item.quantity);
+  if (!Number.isInteger(qty) || qty < 1) return null;
+  const safeQuantity = Math.min(qty, SITE_CONFIG.maxCartQuantity);
+
+  const size = typeof item.size === 'string' ? item.size.trim() : '';
+  if (!size) return null;
+
+  if (Array.isArray(catalogProduct.qualities) && catalogProduct.qualities.length > 0) {
+    const matchedQuality =
+      catalogProduct.qualities.find(q => q.id === item.qualityId) ||
+      catalogProduct.qualities.find(q => q.label === item.quality) ||
+      catalogProduct.qualities.find(q => Array.isArray(q.availableSizes) && q.availableSizes.includes(size));
+
+    if (!matchedQuality) return null;
+    if (Array.isArray(matchedQuality.availableSizes) && !matchedQuality.availableSizes.includes(size)) {
+      return null;
+    }
+
+    return {
+      product: { ...catalogProduct, price: matchedQuality.price },
+      size,
+      qualityId: matchedQuality.id,
+      quality: matchedQuality.label,
+      quantity: safeQuantity
+    };
+  }
+
+  if (Array.isArray(catalogProduct.availableSizes) && !catalogProduct.availableSizes.includes(size)) {
+    return null;
+  }
+
+  return {
+    product: catalogProduct,
+    size,
+    qualityId: null,
+    quality: null,
+    quantity: safeQuantity
+  };
+};
+
+const getItemKey = (productId, size, qualityId) =>
+  `${productId}-${size}-${qualityId || 'default'}`;
 
 export const CartProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState(() => {
-    const savedCart = localStorage.getItem('lec_house_cart');
-    return savedCart ? JSON.parse(savedCart) : [];
+    try {
+      const savedCart = localStorage.getItem(CART_STORAGE_KEY);
+      if (!savedCart) return [];
+      const parsed = JSON.parse(savedCart);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.map(hydrateAndValidateCartItem).filter(Boolean);
+    } catch {
+      return [];
+    }
   });
   const [isCartOpen, setIsCartOpen] = useState(false);
 
   useEffect(() => {
-    localStorage.setItem('lec_house_cart', JSON.stringify(cartItems));
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
+    } catch {
+      // Ignore storage quota errors
+    }
   }, [cartItems]);
 
-  const addToCart = (product, size) => {
+  const addToCart = useCallback((product, size, quality = null) => {
+    if (!product || !size) return;
+
+    const catalogProduct = productsData.find(p => p.id === product.id);
+    if (!catalogProduct) return;
+
+    const qualityId = quality?.id || null;
+    let resolvedQuality = null;
+    if (Array.isArray(catalogProduct.qualities) && catalogProduct.qualities.length > 0) {
+      resolvedQuality = catalogProduct.qualities.find(q => q.id === qualityId) || catalogProduct.qualities[0];
+      if (!resolvedQuality || (Array.isArray(resolvedQuality.availableSizes) && !resolvedQuality.availableSizes.includes(size))) {
+        return;
+      }
+    } else if (Array.isArray(catalogProduct.availableSizes) && !catalogProduct.availableSizes.includes(size)) {
+      return;
+    }
+
+    const finalQualityId = resolvedQuality?.id || null;
+    const finalQualityLabel = resolvedQuality?.label || null;
+    const finalProduct = resolvedQuality
+      ? { ...catalogProduct, price: resolvedQuality.price }
+      : catalogProduct;
+
+    const targetKey = getItemKey(catalogProduct.id, size, finalQualityId);
+
     setCartItems(prev => {
-      const existingItem = prev.find(item => item.product.id === product.id && item.size === size);
-      if (existingItem) {
+      const exists = prev.find(
+        item => getItemKey(item.product.id, item.size, item.qualityId) === targetKey
+      );
+      if (exists) {
         return prev.map(item =>
-          item.product.id === product.id && item.size === size
-            ? { ...item, quantity: item.quantity + 1 }
+          getItemKey(item.product.id, item.size, item.qualityId) === targetKey
+            ? { ...item, quantity: Math.min(item.quantity + 1, SITE_CONFIG.maxCartQuantity) }
             : item
         );
       }
-      return [...prev, { product, size, quantity: 1 }];
+      return [
+        ...prev,
+        {
+          product: finalProduct,
+          size,
+          qualityId: finalQualityId,
+          quality: finalQualityLabel,
+          quantity: 1
+        }
+      ];
     });
-    setIsCartOpen(true); // Abre el carrito automáticamente
-  };
+    setIsCartOpen(true);
+  }, []);
 
-  const removeFromCart = (productId, size) => {
-    setCartItems(prev => prev.filter(item => !(item.product.id === productId && item.size === size)));
-  };
+  const removeFromCart = useCallback((productId, size, qualityId = null) => {
+    const targetKey = getItemKey(productId, size, qualityId);
+    setCartItems(prev =>
+      prev.filter(item => getItemKey(item.product.id, item.size, item.qualityId) !== targetKey)
+    );
+  }, []);
 
-  const updateQuantity = (productId, size, amount) => {
-    setCartItems(prev => prev.map(item => {
-      if (item.product.id === productId && item.size === size) {
-        const newQuantity = item.quantity + amount;
-        return newQuantity > 0 ? { ...item, quantity: newQuantity } : item;
-      }
-      return item;
-    }));
-  };
+  const updateQuantity = useCallback((productId, size, amount, qualityId = null) => {
+    const targetKey = getItemKey(productId, size, qualityId);
+    setCartItems(prev =>
+      prev.map(item => {
+        if (getItemKey(item.product.id, item.size, item.qualityId) === targetKey) {
+          const next = Math.min(Math.max(item.quantity + amount, 1), SITE_CONFIG.maxCartQuantity);
+          return { ...item, quantity: next };
+        }
+        return item;
+      })
+    );
+  }, []);
 
-  const clearCart = () => setCartItems([]);
+  const clearCart = useCallback(() => setCartItems([]), []);
 
-  const getCartTotal = () => {
-    return cartItems.reduce((total, item) => total + (item.product.price * item.quantity), 0);
-  };
+  const getCartTotal = useCallback(
+    () => cartItems.reduce((total, item) => total + item.product.price * item.quantity, 0),
+    [cartItems]
+  );
+
+  const value = useMemo(() => ({
+    cartItems,
+    addToCart,
+    removeFromCart,
+    updateQuantity,
+    clearCart,
+    getCartTotal,
+    isCartOpen,
+    setIsCartOpen
+  }), [cartItems, addToCart, removeFromCart, updateQuantity, clearCart, getCartTotal, isCartOpen]);
 
   return (
-    <CartContext.Provider value={{
-      cartItems,
-      addToCart,
-      removeFromCart,
-      updateQuantity,
-      clearCart,
-      getCartTotal,
-      isCartOpen,
-      setIsCartOpen
-    }}>
+    <CartContext.Provider value={value}>
       {children}
     </CartContext.Provider>
   );

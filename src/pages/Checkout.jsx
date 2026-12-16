@@ -1,13 +1,22 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useCart } from '../context/CartContext';
-import { useCurrency } from '../context/CurrencyContext';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useCart } from '../context/cartHelpers';
+import { useCurrency } from '../context/currencyHelpers';
+import { buildWhatsAppUrl, formatCOP, sanitizeWhatsAppText } from '../config/siteConfig';
+import { usePageTitle } from '../hooks/usePageTitle';
 import './Checkout.css';
+
+const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/;
+const NAME_REGEX = /^[\p{L}\p{M}\s'.-]{2,80}$/u;
+const DOC_REGEX = /^[A-Za-z0-9]{5,15}$/;
+const PHONE_REGEX = /^\+?[0-9]{7,15}$/;
 
 const Checkout = () => {
   const { cartItems, getCartTotal, clearCart } = useCart();
-  const { formatPrice, currency } = useCurrency();
+  const { formatPrice, currency, hasRateForCurrentCurrency } = useCurrency();
   const navigate = useNavigate();
+
+  usePageTitle('Finalizar Pedido');
 
   const [formData, setFormData] = useState({
     name: '',
@@ -17,133 +26,245 @@ const Checkout = () => {
     address: '',
     city: ''
   });
-  
+
   const [errorMsg, setErrorMsg] = useState('');
+  const [pendingOrderUrl, setPendingOrderUrl] = useState(null);
+
+  if (pendingOrderUrl) {
+    return (
+      <div className="checkout-empty">
+        <h2>TU PEDIDO ESTÁ LISTO</h2>
+        <p style={{ color: 'var(--text-secondary)', maxWidth: '520px', lineHeight: 1.6 }}>
+          Si WhatsApp no se abrió automáticamente (común en navegadores internos de Instagram o TikTok), pulsa el botón para enviar tu pedido:
+        </p>
+        <a
+          href={pendingOrderUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="checkout-submit-btn"
+          style={{ textDecoration: 'none', display: 'inline-block', padding: '1.1rem 2rem' }}
+        >
+          ABRIR PEDIDO EN WHATSAPP
+        </a>
+        <button
+          type="button"
+          className="btn-outline"
+          onClick={() => {
+            clearCart();
+            setPendingOrderUrl(null);
+            navigate('/');
+          }}
+        >
+          YA ENVIÉ MI PEDIDO — VOLVER AL INICIO
+        </button>
+      </div>
+    );
+  }
 
   if (cartItems.length === 0) {
     return (
       <div className="checkout-empty">
         <h2>TU CARRITO ESTÁ VACÍO</h2>
-        <button onClick={() => navigate('/shop/all')} className="btn-primary">VOLVER A LA TIENDA</button>
+        <Link to="/shop/category/new_drop" className="btn-primary">VOLVER A LA TIENDA</Link>
       </div>
     );
   }
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-    setErrorMsg(''); // Limpiar error al escribir
+    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
+    setErrorMsg('');
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    
-    // Validación estricta de Correo Electrónico
-    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    if (!emailRegex.test(formData.email)) {
+
+    const cleanedName = sanitizeWhatsAppText(formData.name, 80);
+    const cleanedDoc = formData.cedula.replace(/[\s.-]/g, '').trim();
+    const cleanedEmail = formData.email.trim().slice(0, 254);
+    const cleanedPhone = formData.phone.replace(/[\s()-]/g, '').trim();
+    const cleanedAddress = sanitizeWhatsAppText(formData.address, 150);
+    const cleanedCity = sanitizeWhatsAppText(formData.city, 60);
+
+    if (!NAME_REGEX.test(cleanedName)) {
+      setErrorMsg('Por favor ingresa un nombre válido (solo letras y espacios).');
+      return;
+    }
+
+    if (!DOC_REGEX.test(cleanedDoc)) {
+      setErrorMsg('Ingresa un documento de identidad válido (5 a 15 caracteres alfanuméricos).');
+      return;
+    }
+
+    if (!EMAIL_REGEX.test(cleanedEmail)) {
       setErrorMsg('Por favor ingresa un correo electrónico real (ej: tu.nombre@gmail.com).');
       return;
     }
 
-    // Validación estricta de Nombres (solo letras y espacios)
-    const nameRegex = /^[A-Za-zÁ-ÿ\s]+$/;
-    if (!nameRegex.test(formData.name)) {
-      setErrorMsg('El nombre solo debe contener letras. Por favor corrige la información.');
+    if (!PHONE_REGEX.test(cleanedPhone)) {
+      setErrorMsg('Ingresa un número de celular/WhatsApp válido (7 a 15 dígitos).');
       return;
     }
 
-    // Validación estricta de Cédula (solo números)
-    const cedulaRegex = /^[0-9]+$/;
-    if (!cedulaRegex.test(formData.cedula)) {
-      setErrorMsg('La cédula solo debe contener números. Sin puntos ni guiones.');
+    if (cleanedAddress.length < 4 || cleanedCity.length < 2) {
+      setErrorMsg('Por favor completa tu dirección de envío y ciudad.');
       return;
     }
 
-    // Validación estricta de Teléfono (solo números, mínimo 7 dígitos)
-    const phoneRegex = /^[0-9]{7,15}$/;
-    if (!phoneRegex.test(formData.phone)) {
-      setErrorMsg('El número de celular solo debe contener números (sin + ni espacios).');
-      return;
-    }
-    
-    // Construir mensaje de WhatsApp
-    let message = `*NUEVO PEDIDO - LEC HOUSE*%0A%0A`;
-    message += `*DATOS DEL CLIENTE:*%0A`;
-    message += `- Nombre: ${formData.name}%0A`;
-    message += `- CC: ${formData.cedula}%0A`;
-    message += `- Teléfono: ${formData.phone}%0A`;
-    message += `- Correo: ${formData.email}%0A`;
-    message += `- Dirección: ${formData.address}, ${formData.city}%0A%0A`;
-    
-    message += `*RESUMEN DE COMPRA:*%0A`;
+    const effectiveCurrency = hasRateForCurrentCurrency ? currency : 'COP';
+    const formatSafe = (cop) => formatPrice(cop, { allowFallbackToCOP: true });
+
+    const lines = [
+      '*NUEVO PEDIDO - LEC HOUSE*',
+      '',
+      '*DATOS DEL CLIENTE:*',
+      `- Nombre: ${cleanedName}`,
+      `- Documento: ${cleanedDoc}`,
+      `- Teléfono: ${cleanedPhone}`,
+      `- Correo: ${cleanedEmail}`,
+      `- Dirección: ${cleanedAddress}, ${cleanedCity}`,
+      '',
+      '*RESUMEN DE COMPRA:*'
+    ];
+
     cartItems.forEach(item => {
-      const imagePath = item.product.images && item.product.images[0];
-      const imageUrl = imagePath
-        ? (imagePath.startsWith('http') ? imagePath : `${window.location.origin}${imagePath.startsWith('/') ? '' : '/'}${imagePath}`)
-        : '';
-      message += `- ${item.quantity}x ${item.product.name} (Talla: ${item.size}) - ${formatPrice(item.product.price * item.quantity)}`;
+      const imagePath = item.product.images?.[0];
+      // Solo permitir rutas relativas del catálogo oficial (nunca URLs externas)
+      const imageUrl =
+        typeof imagePath === 'string' && imagePath.startsWith('/products/')
+          ? `${window.location.origin}${imagePath}`
+          : '';
+      const variantLabel = item.quality ? `Talla: ${item.size} | ${item.quality}` : `Talla: ${item.size}`;
+      lines.push(`- ${item.quantity}x ${item.product.name} (${variantLabel}) - ${formatSafe(item.product.price * item.quantity)}`);
       if (imageUrl) {
-        message += `%0A  Ver prenda: ${imageUrl}`;
+        lines.push(`  Ver prenda: ${imageUrl}`);
       }
-      message += `%0A`;
     });
-    
-    message += `%0A*TOTAL A PAGAR: ${formatPrice(getCartTotal())} ${currency}*%0A%0A`;
-    message += `Hola, acabo de realizar este pedido en la página. ¿Me podrían indicar los datos de Bancolombia o Nequi para realizar el pago?`;
 
-    // Número proporcionado por el usuario
-    const whatsappNumber = "573045753513";
-    const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${message}`;
+    const totalCOP = getCartTotal();
+    lines.push('');
+    if (effectiveCurrency !== 'COP') {
+      lines.push(`*TOTAL A PAGAR: ${formatSafe(totalCOP)} ${effectiveCurrency} (${formatCOP(totalCOP)} COP)*`);
+    } else {
+      lines.push(`*TOTAL A PAGAR: ${formatCOP(totalCOP)} COP*`);
+    }
+    lines.push('');
+    lines.push('Hola, acabo de realizar este pedido en la página. ¿Me podrían indicar los datos de Bancolombia o Nequi para realizar el pago?');
 
-    // Limpiar carrito y redirigir
-    clearCart();
-    window.open(whatsappUrl, '_blank');
-    navigate('/');
+    const whatsappUrl = buildWhatsAppUrl(lines.join('\n'));
+    const popup = window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+
+    if (popup) {
+      clearCart();
+      setPendingOrderUrl(whatsappUrl);
+    } else {
+      // Bloqueador de popups / WebView móvil: conservar el carrito y ofrecer botón directo
+      setPendingOrderUrl(whatsappUrl);
+    }
   };
 
   return (
     <div className="checkout-container">
       <div className="checkout-grid">
-        
-        {/* Formulario */}
         <div className="checkout-form-section">
           <h2>DATOS DE ENVÍO</h2>
-          <form onSubmit={handleSubmit} className="checkout-form">
+          <form onSubmit={handleSubmit} className="checkout-form" noValidate>
             <div className="form-row">
-              <input type="text" name="name" placeholder="Nombre Completo" required onChange={handleChange} />
-              <input type="text" name="cedula" placeholder="Cédula de Ciudadanía" required onChange={handleChange} />
+              <input
+                type="text"
+                name="name"
+                aria-label="Nombre Completo"
+                autoComplete="name"
+                maxLength={80}
+                placeholder="Nombre Completo"
+                value={formData.name}
+                required
+                onChange={handleChange}
+              />
+              <input
+                type="text"
+                name="cedula"
+                aria-label="Cédula de Ciudadanía o Documento"
+                maxLength={20}
+                placeholder="Cédula o Documento"
+                value={formData.cedula}
+                required
+                onChange={handleChange}
+              />
             </div>
             <div className="form-row">
-              <input type="email" name="email" placeholder="Correo Electrónico" required onChange={handleChange} />
-              <input type="tel" name="phone" placeholder="Celular / WhatsApp" required onChange={handleChange} />
+              <input
+                type="email"
+                name="email"
+                aria-label="Correo Electrónico"
+                autoComplete="email"
+                maxLength={254}
+                placeholder="Correo Electrónico"
+                value={formData.email}
+                required
+                onChange={handleChange}
+              />
+              <input
+                type="tel"
+                name="phone"
+                aria-label="Celular o WhatsApp"
+                autoComplete="tel"
+                maxLength={20}
+                placeholder="Celular / WhatsApp"
+                value={formData.phone}
+                required
+                onChange={handleChange}
+              />
             </div>
-            <input type="text" name="address" placeholder="Dirección de Envío Completa" required onChange={handleChange} />
-            <input type="text" name="city" placeholder="Ciudad / Municipio" required onChange={handleChange} />
-            
-            {errorMsg && <div className="checkout-error" style={{ color: '#ff3333', fontSize: '0.9rem', marginTop: '0.5rem' }}>{errorMsg}</div>}
-            
+            <input
+              type="text"
+              name="address"
+              aria-label="Dirección de Envío Completa"
+              autoComplete="street-address"
+              maxLength={150}
+              placeholder="Dirección de Envío Completa"
+              value={formData.address}
+              required
+              onChange={handleChange}
+            />
+            <input
+              type="text"
+              name="city"
+              aria-label="Ciudad o Municipio"
+              autoComplete="address-level2"
+              maxLength={60}
+              placeholder="Ciudad / Municipio"
+              value={formData.city}
+              required
+              onChange={handleChange}
+            />
+
+            {errorMsg && (
+              <div role="alert" className="checkout-error" style={{ color: '#ff3333', fontSize: '0.9rem', marginTop: '0.5rem' }}>
+                {errorMsg}
+              </div>
+            )}
+
             <button type="submit" className="checkout-submit-btn">
               CONFIRMAR PEDIDO (VÍA WHATSAPP)
             </button>
-            <p className="checkout-disclaimer">Al confirmar, serás redirigido a WhatsApp para finalizar tu pago por Nequi o Bancolombia.</p>
+            <p className="checkout-disclaimer">
+              Al confirmar, serás redirigido a WhatsApp para finalizar tu pago por Nequi o Bancolombia. Tus datos se usan únicamente para gestionar tu envío.
+            </p>
           </form>
         </div>
 
-        {/* Resumen */}
         <div className="checkout-summary-section">
           <h2>RESUMEN</h2>
           <div className="summary-items">
-            {cartItems.map((item, idx) => (
-              <div key={idx} className="summary-item">
+            {cartItems.map((item) => (
+              <div key={`${item.product.id}-${item.size}-${item.qualityId || 'default'}`} className="summary-item">
                 <div className="summary-item-info">
                   <span className="qty">{item.quantity}x</span>
-                  <span className="name">{item.product.name} ({item.size})</span>
+                  <span className="name">
+                    {item.product.name} ({item.size}{item.quality ? ` • ${item.quality}` : ''})
+                  </span>
                 </div>
                 <div className="summary-item-price-wrapper" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  {item.product.originalPrice && (
-                    <span className="price-old" style={{ textDecoration: 'line-through', color: 'var(--text-secondary)', fontSize: '0.85em' }}>
-                      {formatPrice(item.product.originalPrice * item.quantity)}
-                    </span>
-                  )}
                   <span className="price">{formatPrice(item.product.price * item.quantity)}</span>
                 </div>
               </div>
@@ -154,7 +275,6 @@ const Checkout = () => {
             <span>{formatPrice(getCartTotal())}</span>
           </div>
         </div>
-
       </div>
     </div>
   );

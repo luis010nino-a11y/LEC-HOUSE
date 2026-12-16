@@ -3,17 +3,31 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; img-src 'self' data: https: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' https://www.tiktok.com;" />
-    <title>LEC HOUSE</title>
-    <script async src="https://www.tiktok.com/embed.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="LEC HOUSE — Streetwear con propósito en Colombia. Descubre el nuevo drop APOCALIPSIS: camisetas boxy fit heavyweight y jeans baggy con envío gratis a toda Colombia." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LEC HOUSE" />
+    <meta property="og:title" content="LEC HOUSE — Nuevo Drop APOCALIPSIS" />
+    <meta property="og:description" content="Esto es para personas que no pertenecen a este mundo. Camisetas boxy fit heavyweight y jeans baggy con envío gratis a toda Colombia." />
+    <meta property="og:image" content="https://lec-house-final.netlify.app/hero_2.jpg" />
+    <meta property="og:url" content="https://lec-house-final.netlify.app/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="LEC HOUSE — Nuevo Drop APOCALIPSIS" />
+    <meta name="twitter:description" content="Streetwear con propósito. Camisetas heavyweight y jeans baggy con envío gratis a toda Colombia." />
+    <meta name="twitter:image" content="https://lec-house-final.netlify.app/hero_2.jpg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" />
+    <title>LEC HOUSE — Streetwear con Propósito</title>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
 
     <!-- Formulario oculto para que Netlify Forms detecte e indexe la suscripción VIP en React -->
-    <form name="VIP-Suscripciones" netlify="true" netlify-honeypot="bot-field" hidden>
+    <form name="VIP-Suscripciones" data-netlify="true" data-netlify-honeypot="bot-field" hidden>
+      <input type="text" name="bot-field" />
       <input type="email" name="Correo_VIP" />
     </form>
   </body>

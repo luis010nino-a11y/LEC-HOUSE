@@ -1,12 +1,13 @@
 .navbar {
+  z-index: 100;
+  width: 100%;
+  transition: all var(--transition-smooth);
+  border-bottom: 1px solid transparent;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0) 100%);
+  padding: 1.5rem 0;
   position: fixed;
   top: 0;
   left: 0;
-  width: 100%;
-  z-index: 100;
-  transition: all var(--transition-smooth);
-  padding: 1.5rem 0;
-  border-bottom: 1px solid transparent;
 }
 
 .navbar.hidden {
@@ -22,46 +23,52 @@
 }
 
 .navbar.scrolled {
-  background-color: rgba(0, 0, 0, 0.9);
   border-bottom: 1px solid var(--border-color);
+  -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
+  background-color: rgba(0, 0, 0, 0.9);
 }
 
-
-
 .navbar-container {
+  justify-content: space-between;
+  align-items: center;
   max-width: 1600px;
   margin: 0 auto;
   padding: 0 2rem;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
 }
 
-.navbar-logo a {
-  display: flex;
+.navbar-logo a,
+.brand-logo {
+  font-family: var(--font-heading);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-primary);
   align-items: center;
+  font-size: 1.35rem;
+  font-weight: 700;
+  display: flex;
 }
 
 .navbar-logo-img {
-  height: 50px;
+  filter: brightness(1);
   width: auto;
-  filter: brightness(1); /* Mantiene el color blanco brillante */
+  height: 50px;
 }
 
 .navbar-links {
-  display: flex;
   gap: 3rem;
+  display: flex;
 }
 
 .nav-link {
   font-family: var(--font-body);
-  font-size: 0.8rem;
-  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--text-primary);
   transition: color var(--transition-fast);
+  font-size: 0.8rem;
+  font-weight: 600;
   position: relative;
 }
 
@@ -69,16 +76,15 @@
   color: var(--text-primary);
 }
 
-/* Underline effect on hover */
 .nav-link::after {
-  content: '';
-  position: absolute;
+  content: "";
+  background-color: var(--text-primary);
   width: 0;
   height: 1px;
+  transition: width var(--transition-fast);
+  position: absolute;
   bottom: -4px;
   left: 0;
-  background-color: var(--text-primary);
-  transition: width var(--transition-fast);
 }
 
 .nav-link:hover::after {
@@ -87,64 +93,61 @@
 
 .cart-btn {
   color: var(--text-primary);
+  letter-spacing: 0.06em;
   font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  font-family: var(--font-body);
-  background: none;
-  border: none;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
   text-transform: uppercase;
+  background: none;
+  border: none;
 }
 
 .navbar-actions {
-  display: flex;
   align-items: center;
   gap: 1.5rem;
+  display: flex;
 }
 
 .hamburger-btn {
-  display: none;
-  background: transparent;
-  border: none;
   color: var(--text-primary);
-  font-size: 1.5rem;
   cursor: pointer;
   z-index: 1000;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  display: none;
 }
 
 .settings-selectors {
-  display: flex;
   align-items: center;
   gap: 0.3rem;
+  display: flex;
+}
+
+.mobile-only-selectors {
+  display: none;
 }
 
 .minimal-select {
-  background: transparent;
   color: var(--text-secondary);
-  border: none;
-  font-family: var(--font-body);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
-  outline: none;
-  appearance: none; /* Elimina la flecha predeterminada gruesa */
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  padding: 0.2rem 1.2rem 0.2rem 0.2rem; /* Espacio para la flecha a la derecha */
+  appearance: none;
   transition: color var(--transition-fast);
-  /* Flecha minimalista dibujada con SVG de fondo */
-  background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23888888%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.1rem center;
-  background-size: 0.8rem auto;
+  background: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23888888%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E") right 0.1rem center / 0.8rem no-repeat;
+  border: none;
+  outline: none;
+  padding: 0.2rem 1.2rem 0.2rem 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 700;
 }
 
 .minimal-select:hover {
   color: var(--text-primary);
-  /* Flecha se vuelve blanca en hover */
   background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E");
 }
 
@@ -160,40 +163,64 @@
 }
 
 @media (max-width: 768px) {
-  .navbar-container {
-    flex-wrap: wrap;
-    padding: 1rem;
-    justify-content: space-between;
+  .navbar {
+    padding: 0.35rem 0;
   }
-  
+
+  .navbar-container {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.65rem 1rem;
+  }
+
+  .brand-logo {
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+    font-size: 1.1rem;
+  }
+
   .hamburger-btn {
+    font-size: 1.35rem;
     display: block;
   }
 
   .navbar-links {
-    display: none !important;
-    width: 100%;
+    background-color: var(--bg-primary);
+    border-bottom: 1px solid var(--border-color);
     flex-direction: column;
     align-items: center;
-    gap: 2rem;
+    gap: 1.75rem;
+    width: 100%;
     padding: 2rem 0;
-    background-color: var(--bg-primary);
     position: absolute;
     top: 100%;
     left: 0;
-    border-bottom: 1px solid var(--border-color);
+    display: none !important;
   }
 
   .navbar-links.active {
     display: flex !important;
   }
-  
+
   .navbar-actions {
+    gap: 0.75rem;
     width: auto;
-    gap: 1rem;
   }
 
-  .settings-selectors {
+  .desktop-only-selectors {
     display: none;
+  }
+
+  .mobile-only-selectors {
+    border-top: 1px solid #1f1f1f;
+    gap: 0.35rem;
+    padding-top: 1rem;
+    display: flex;
+  }
+
+  .minimal-select {
+    padding: 0.2rem 1.1rem 0.2rem 0.2rem;
+    font-size: 0.7rem;
   }
 }

@@ -38,6 +38,7 @@ netlify_deploy.ps1
 deploy_url.txt
 sites.json
 Compradores de las ultimas colecciones.docx
+tools/
 
 # Unexhibited / unused images & PDF extraction leftovers
 extracted_images/

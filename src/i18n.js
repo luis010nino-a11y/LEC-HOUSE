@@ -7,6 +7,7 @@ const resources = {
       nav_home: "Inicio",
       nav_shop: "Catálogo",
       nav_drop: "NEW DROP",
+      nav_archive: "Alternativas",
       nav_alt: "FAMILIA LEC HOUSE",
       nav_about: "Nosotros",
       nav_contact: "Contacto",
@@ -36,6 +37,7 @@ const resources = {
       nav_home: "Home",
       nav_shop: "Shop",
       nav_drop: "New Drop",
+      nav_archive: "Alternatives",
       nav_alt: "FAMILIA LEC HOUSE",
       nav_about: "About",
       nav_contact: "Contact",
@@ -50,6 +52,8 @@ const resources = {
       footer_desc: "What better way to dress than with purpose?",
       footer_shop: "Shop",
       footer_new: "New Arrivals",
+      footer_best: "Best Sellers",
+      footer_collections: "Collections",
       footer_support: "Support",
       footer_faq: "FAQ",
       footer_shipping: "Shipping",
@@ -63,6 +67,7 @@ const resources = {
       nav_home: "ホーム",
       nav_shop: "ショップ",
       nav_drop: "新しいドロップ",
+      nav_archive: "オルタナティブ",
       nav_alt: "FAMILIA LEC HOUSE",
       nav_about: "私たちについて",
       nav_contact: "連絡先",
@@ -77,6 +82,8 @@ const resources = {
       footer_desc: "目的を持って服を着ること以上に素晴らしいことはありません。",
       footer_shop: "ショップ",
       footer_new: "新着",
+      footer_best: "ベストセラー",
+      footer_collections: "コレクション",
       footer_support: "サポート",
       footer_faq: "よくある質問",
       footer_shipping: "配送",
@@ -90,6 +97,7 @@ const resources = {
       nav_home: "Accueil",
       nav_shop: "Boutique",
       nav_drop: "Nouveau Drop",
+      nav_archive: "Alternatives",
       nav_alt: "FAMILIA LEC HOUSE",
       nav_about: "À Propos",
       nav_contact: "Contact",
@@ -104,6 +112,8 @@ const resources = {
       footer_desc: "Quoi de mieux que de s'habiller avec un but ?",
       footer_shop: "Boutique",
       footer_new: "Nouveautés",
+      footer_best: "Meilleures Ventes",
+      footer_collections: "Collections",
       footer_support: "Support",
       footer_faq: "FAQ",
       footer_shipping: "Livraison",
@@ -118,10 +128,10 @@ i18n
   .use(initReactI18next)
   .init({
     resources,
-    lng: "es", // Idioma por defecto
+    lng: "es",
     fallbackLng: "en",
     interpolation: {
-      escapeValue: false 
+      escapeValue: false
     }
   });
 
