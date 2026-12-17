@@ -2,8 +2,6 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { productsData } from '../data/products';
 import { SITE_CONFIG } from '../config/siteConfig';
 import { CartContext } from './cartHelpers';
-import { useSale } from '../context/saleHelpers';
-import { getEffectiveUnitPricing } from '../utils/salePricing';
 
 const CART_STORAGE_KEY = 'lec_house_cart';
 
@@ -57,7 +55,6 @@ const getItemKey = (productId, size, qualityId) =>
   `${productId}-${size}-${qualityId || 'default'}`;
 
 export const CartProvider = ({ children }) => {
-  const { isSaleActive } = useSale();
   const [cartItems, setCartItems] = useState(() => {
     try {
       const savedCart = localStorage.getItem(CART_STORAGE_KEY);
@@ -151,29 +148,13 @@ export const CartProvider = ({ children }) => {
 
   const clearCart = useCallback(() => setCartItems([]), []);
 
-  const effectiveCartItems = useMemo(() => {
-    return cartItems.map((item) => {
-      const baseProduct = productsData.find(p => p.id === item.product.id) || item.product;
-      const pricing = getEffectiveUnitPricing(baseProduct, item.qualityId, isSaleActive);
-      return {
-        ...item,
-        discountPercent: pricing.discountPercent,
-        product: {
-          ...item.product,
-          price: pricing.price,
-          originalPrice: pricing.originalPrice
-        }
-      };
-    });
-  }, [cartItems, isSaleActive]);
-
   const getCartTotal = useCallback(
-    () => effectiveCartItems.reduce((total, item) => total + item.product.price * item.quantity, 0),
-    [effectiveCartItems]
+    () => cartItems.reduce((total, item) => total + item.product.price * item.quantity, 0),
+    [cartItems]
   );
 
   const value = useMemo(() => ({
-    cartItems: effectiveCartItems,
+    cartItems,
     addToCart,
     removeFromCart,
     updateQuantity,
@@ -181,7 +162,7 @@ export const CartProvider = ({ children }) => {
     getCartTotal,
     isCartOpen,
     setIsCartOpen
-  }), [effectiveCartItems, addToCart, removeFromCart, updateQuantity, clearCart, getCartTotal, isCartOpen]);
+  }), [cartItems, addToCart, removeFromCart, updateQuantity, clearCart, getCartTotal, isCartOpen]);
 
   return (
     <CartContext.Provider value={value}>

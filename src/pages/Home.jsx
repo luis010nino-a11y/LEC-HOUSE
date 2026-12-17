@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import HeroSection from '../components/HeroSection';
 import Marquee from '../components/Marquee';
-import SaleCountdown from '../components/SaleCountdown';
 import ProductGrid from '../components/ProductGrid';
 import FamiliaLecHouse from '../components/FamiliaLecHouse';
 import { productsData } from '../data/products';
@@ -64,7 +63,6 @@ const Home = () => {
       <HeroSection />
       <Marquee />
       <div style={{ backgroundColor: 'var(--bg-primary)', paddingTop: '2.5rem' }}>
-        <SaleCountdown />
         <ProductGrid eyebrow={`${t('nav_drop')} • APOCALIPSIS`} title="BOXY FIT" products={tshirts} />
         <ProductGrid eyebrow={`${t('nav_drop')} • APOCALIPSIS`} title="JEANS" products={jeans} />
 

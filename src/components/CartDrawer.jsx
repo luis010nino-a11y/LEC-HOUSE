@@ -61,11 +61,6 @@ const CartDrawer = () => {
                     <p className="cart-item-price" style={{ margin: 0 }}>
                       {formatPrice(item.product.price * item.quantity)}
                     </p>
-                    {item.product.originalPrice && (
-                      <p className="cart-item-price-old" style={{ margin: 0 }}>
-                        {formatPrice(item.product.originalPrice * item.quantity)}
-                      </p>
-                    )}
                   </div>
 
                   <div className="cart-item-actions">

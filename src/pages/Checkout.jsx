@@ -265,11 +265,6 @@ const Checkout = () => {
                   </span>
                 </div>
                 <div className="summary-item-price-wrapper" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  {item.product.originalPrice && (
-                    <span className="price-old" style={{ textDecoration: 'line-through', color: 'var(--text-muted)', fontSize: '0.8rem', fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums' }}>
-                      {formatPrice(item.product.originalPrice * item.quantity)}
-                    </span>
-                  )}
                   <span className="price">{formatPrice(item.product.price * item.quantity)}</span>
                 </div>
               </div>

@@ -1,4 +1,4 @@
-import { SITE_CONFIG } from '../config/siteConfig.js';
+import { SITE_CONFIG } from '../config/siteConfig';
 
 const apocalipsisShirtOrder = [7, 1, 8, 2, 9, 3, 10, 4, 11, 5, 12, 6];
 const shirtSizes = ['S', 'M', 'L', 'XL'];
