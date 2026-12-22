@@ -24,13 +24,13 @@ const buildQualities = (calidad1Sizes, calidad2Sizes = shirtSizes) => [
 const apocalipsisStock = {
   1: { availableSizes: [] },
   2: { availableSizes: ['S'] },
-  3: { availableSizes: ['S', 'L'] },
+  3: { availableSizes: ['S'] },
   4: { availableSizes: ['M'], hasSecondQuality: true, secondQualitySizes: ['XL'] },
   5: { availableSizes: ['L'] },
   6: { availableSizes: ['S', 'M', 'L'] },
   7: { availableSizes: ['S', 'M'] },
-  8: { availableSizes: ['S', 'M'] },
-  9: { availableSizes: [], hasSecondQuality: true, secondQualitySizes: ['M', 'L'], onlySecondQuality: true },
+  8: { availableSizes: ['M'] },
+  9: { availableSizes: [] },
   10: { availableSizes: ['S'] },
   11: { availableSizes: ['L'] },
   12: { availableSizes: ['S'] }

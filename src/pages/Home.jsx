@@ -1,16 +1,20 @@
 import { useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import HeroSection from '../components/HeroSection';
 import Marquee from '../components/Marquee';
 import ProductGrid from '../components/ProductGrid';
+import SizeFilterBar from '../components/SizeFilterBar';
 import FamiliaLecHouse from '../components/FamiliaLecHouse';
 import { productsData } from '../data/products';
 import { usePageTitle } from '../hooks/usePageTitle';
+import { ALL_FILTER_SIZES, filterProductsBySize } from '../utils/sizeFilter';
 
 const TIKTOK_SCRIPT_SRC = 'https://www.tiktok.com/embed.js';
 
 const Home = () => {
   const { t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const tiktokSectionRef = useRef(null);
   const tiktokBlockRef = useRef(null);
 
@@ -18,9 +22,24 @@ const Home = () => {
     description: 'LEC HOUSE — Nuevo drop APOCALIPSIS. Camisetas boxy fit heavyweight y jeans baggy con envío gratis a toda Colombia.'
   });
 
+  const rawSize = searchParams.get('talla')?.toUpperCase();
+  const selectedSize = rawSize && ALL_FILTER_SIZES.includes(rawSize) ? rawSize : null;
+
+  const handleSelectSize = (size) => {
+    const nextParams = new URLSearchParams(searchParams);
+    if (size) {
+      nextParams.set('talla', size);
+    } else {
+      nextParams.delete('talla');
+    }
+    setSearchParams(nextParams, { replace: true });
+  };
+
   const dropProducts = productsData.filter(p => p.category === 'new_drop');
-  const tshirts = dropProducts.filter(p => p.type === 'tshirt');
-  const jeans = dropProducts.filter(p => p.type === 'jeans');
+  const filteredDropProducts = filterProductsBySize(dropProducts, selectedSize);
+  const tshirts = filteredDropProducts.filter(p => p.type === 'tshirt');
+  const jeans = filteredDropProducts.filter(p => p.type === 'jeans');
+  const hasVisibleProducts = tshirts.length > 0 || jeans.length > 0;
 
   useEffect(() => {
     const container = tiktokSectionRef.current;
@@ -63,8 +82,35 @@ const Home = () => {
       <HeroSection />
       <Marquee />
       <div style={{ backgroundColor: 'var(--bg-primary)', paddingTop: '2.5rem' }}>
-        <ProductGrid eyebrow={`${t('nav_drop')} • APOCALIPSIS`} title="BOXY FIT" products={tshirts} />
-        <ProductGrid eyebrow={`${t('nav_drop')} • APOCALIPSIS`} title="JEANS" products={jeans} />
+        <SizeFilterBar
+          products={dropProducts}
+          selectedSize={selectedSize}
+          onSelectSize={handleSelectSize}
+        />
+
+        {hasVisibleProducts ? (
+          <>
+            {(!selectedSize || tshirts.length > 0) && tshirts.length > 0 && (
+              <ProductGrid eyebrow={`${t('nav_drop')} • APOCALIPSIS`} title="BOXY FIT" products={tshirts} />
+            )}
+            {(!selectedSize || jeans.length > 0) && jeans.length > 0 && (
+              <ProductGrid eyebrow={`${t('nav_drop')} • APOCALIPSIS`} title="JEANS" products={jeans} />
+            )}
+          </>
+        ) : (
+          <div className="size-filter-empty-state">
+            <p className="size-filter-empty-text">
+              No hay prendas disponibles en talla {selectedSize}.
+            </p>
+            <button
+              type="button"
+              className="btn-outline"
+              onClick={() => handleSelectSize(null)}
+            >
+              VER TODAS LAS PRENDAS
+            </button>
+          </div>
+        )}
 
         <FamiliaLecHouse title={t('nav_alt')} />
 
